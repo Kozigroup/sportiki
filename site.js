@@ -12,7 +12,7 @@ const views=$('.view');
  try{if(history.state&&history.state.spk)history.replaceState(null,'')}catch(e){}
  new MutationObserver(()=>{const g=C.contains('gaming');if(g===on)return;on=g;try{if(g)history.pushState({spk:1},'');else if(history.state&&history.state.spk){skip=true;history.back()}}catch(e){}}).observe(H,{attributes:true,attributeFilter:['class']});
  addEventListener('popstate',()=>{if(skip){skip=false;return}if(C.contains('gaming'))shut()})}
-if(views.length){const show=()=>{const k=location.hash.slice(1),v=D.getElementById('v-'+k)||D.getElementById('v-home');views.forEach(e=>e.hidden=e!==v);H.lang=v.lang;scrollTo(0,0);tick();dispatchEvent(new Event('s3kick'))};
+if(views.length){const show=()=>{const k=location.hash.slice(1),v=D.getElementById('v-'+k)||D.getElementById('v-home');views.forEach(e=>e.hidden=e!==v);H.lang=v.lang;scrollTo(0,0);tick();dispatchEvent(new Event('resize'))};
  D.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();const k=a.getAttribute('href').slice(1);if(k===location.hash.slice(1)||(!location.hash&&k==='home')){for(const d of $('dialog[open]'))d.close();scrollTo({top:0,behavior:'smooth'});return}go('',()=>{try{history.pushState(null,'','#'+k)}catch{location.hash=k}show()},k.replace('en-',''))});
  addEventListener('popstate',show);addEventListener('hashchange',show);if(location.hash)setTimeout(show)}
 else{D.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go('',()=>{try{sessionStorage.w=a.dataset.k||'blue'}catch{}location.href=a.href},a.dataset.k)});
@@ -20,18 +20,10 @@ else{D.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(
 // меню
 D.addEventListener('click',e=>{const b=e.target.closest('.burger');if(b){(b.closest('.view')||D).querySelector('dialog').showModal();return}if(e.target.closest('.shut'))e.target.closest('dialog').close()});
 // закреплённые экраны
-const steps=$('.steps').map(el=>({el,n:$('.pn',el).length,pn:$('.pn',el),tx:$('.tx',el),nb:$('.nb button',el),e:0}));
-for(const s of steps)s.nb.forEach((b,i)=>b.addEventListener('click',()=>{const r=s.el.getBoundingClientRect(),run=r.height-innerHeight;scrollTo({top:scrollY+r.top+run*i/(s.n-1)+1,behavior:still.matches?'auto':'smooth'})}));
 const pans=$('.pan').map(el=>({el,im:el.querySelector('img,video'),v:!!el.querySelector('video'),b:el.querySelector('.big')}));let raf=0;
-function tick(){raf=0;let more=false;const vh=innerHeight,vw=H.clientWidth;
- for(const s of steps){if(!s.el.offsetParent)continue;const r=s.el.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50){if(s.on!=null)continue}const x=cl(-r.top/Math.max(r.height-vh,vh*.6),0,1)*(s.n-1),i=Math.min(s.n-2,Math.floor(x)),f=cl((x-i-.24)/.52,0,1),T=i+f*f*(3-2*f);
-  s.e=still.matches?Math.round(T):s.e+(T-s.e)*.22;if(Math.abs(T-s.e)>.002)more=true;else s.e=T;s.el._e=s.e;
-  s.pn.forEach((p,k)=>{const v=cl(s.e-k+1,0,1);if(k)p.style.clipPath=v>=1?'none':`polygon(${120-v*140}% 0,120% 0,120% 100%,${100-v*140}% 100%)`;p.style.visibility=v>0&&s.e-k<1.02?'visible':'hidden';p.firstElementChild.style.transform=`translateX(${(k-s.e)*46}%)`});
-  const on=Math.round(s.e);s.tx.forEach((t,k)=>{const a=cl(1-Math.abs(s.e-k)*2.6,0,1);t.style.opacity=a;t.style.visibility=a>.02?'visible':'hidden';t.style.transform=`translateY(${(k-s.e)*60}px)`});
-  if(on!==s.on){s.on=on;s.nb.forEach((b,k)=>b.setAttribute('aria-current',k===on));s.el.dataset.tone=s.pn[on].dataset.tone}}
+function tick(){raf=0;const vh=innerHeight,vw=H.clientWidth;
  for(const p of pans){if(!p.el.offsetParent)continue;const r=p.el.getBoundingClientRect();if(r.bottom<0||r.top>vh)continue;const v=still.matches?.5:cl(-r.top/Math.max(r.height-vh,vh*.6),0,1),w=p.im.offsetWidth;(p.im._alt||p.im).style.transform=p.v?`scale(${1.12-.12*v})`:w>vw*1.12?`translateX(${-(w-vw)*v}px)`:`scale(${1.22-.22*v})`;if(p.b)p.b.style.transform=`translateX(${(1-v)*7}%)`}
- for(const v of(views.length?views.filter(v=>!v.hidden):[D])){const d=v.querySelector('.dock');const e=(v.querySelector?v:D).querySelector('.cta');d&&d.classList.toggle('on',scrollY>vh*.7&&!(e&&e.getBoundingClientRect().top<vh*.55))}
- if(more)ask()}
+ for(const v of(views.length?views.filter(v=>!v.hidden):[D])){const d=v.querySelector('.dock');const e=(v.querySelector?v:D).querySelector('.cta');d&&d.classList.toggle('on',scrollY>vh*.7&&!(e&&e.getBoundingClientRect().top<vh*.55))}}
 const ask=()=>{if(!raf)raf=requestAnimationFrame(tick)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);tick();
 // видео: без звука, играет только на экране. Нет автозапуска (экономия заряда) - остаётся кадр, запуск по касанию
 {const vs=$('video[data-v]'),urls={},load=window.loadV=v=>{if(v._l)return;v._l=1;const k=v.dataset.v,d=window.VID&&VID[k];if(d){const u=urls[k]||(urls[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:'video/mp4'})));v.src=u}else v.src=k;v.addEventListener('error',()=>alt(v));setTimeout(()=>{if(v.paused||v.readyState<2)alt(v)},2600)};
