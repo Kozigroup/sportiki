@@ -152,7 +152,7 @@ function step(dt){if(mode!=='run'){if(g){g.t+=dt;fx(dt)}return}
  if(g.y<=fl&&g.vy<=0){if(!g.on&&g.vy<-150)spark(X,fl+1,'#ffe8c8',3);g.y=fl;g.vy=0;g.on=true;g.dj=0;g.coy=.08;if(!fl)g.combo=0}else g.on=false;
  fx(dt);if(X>=GOAL*M)end(true)}
 function fx(dt){g.fx=g.fx.filter(f=>{f.t-=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=300*dt}else f.y+=28*dt;return f.t>0})}
-function end(w){mode=w?'win':'over';T0=performance.now();g.hold=false;if(w){g.y=0;g.pts+=g.lives*500;SFX.win()}else SFX.over();g.rec=w&&g.pts>best;if(g.rec){best=g.pts;try{localStorage.setItem('spk16d-best',best)}catch(e){}}}
+function end(w){mode=w?'win':'over';T0=performance.now();g.hold=false;if(w){g.y=0;g.pts+=g.lives*500;SFX.win()}else SFX.over();if(IN)parent.SPMENU.score('run',g.pts);g.rec=w&&g.pts>best;if(g.rec){best=g.pts;try{localStorage.setItem('spk16d-best',best)}catch(e){}}}
 const mod=(a,n)=>((a%n)+n)%n;
 function draw(t){const x=g?g.x:0,o=(s,a,y)=>c.drawImage(s,Math.round(a*2)/2,Math.round(y*2)/2,sw(s),sh(s));c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;R(c,T.water,0,0,W,H);if(g&&g.shake>0)c.translate((Math.random()*4-2)|0,(Math.random()*4-2)|0);
  const rep=(s,par,per,off,y)=>{for(let a=mod(off-x*par,per)-per;a<W;a+=per)if(a+sw(s)>0)o(s,a,y)};
