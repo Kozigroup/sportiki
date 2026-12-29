@@ -46,14 +46,14 @@ function serve(){g.rally=0;g.cd=0;g.aim=null;g.opz=g.ou>0?'back':'fore';g.opt=.3
 // управление: тап по корту = куда бить. Герой бьёт сам, тап в момент кольца = идеальный удар
 const tcOf=b=>b.gl&&b.t>b.D+.2?b.D+b.gl:b.D;
 // тап = удар прямо сейчас: в кольцо идеально, чуть мимо слабее, рано = мах по воздуху
-let PERF=.085,OKB=.2,LATE=.14;
-const mark=q=>{const b=g.b,d=tcOf(b)-b.t;if(d>.75)return;const p=pr(b.u1,HV,.3);g.mk={x:p[0],y:p[1],r:11+Math.max(0,d-PERF)*52,q,t:.45}};
+let PERF=.07,OKB=.2,LATE=.17;
+const mark=q=>{const b=g.b,d=tcOf(b)-b.t;if(d>.8)return;const p=pr(b.u1,HV,.3);g.mk={x:p[0],y:p[1],r:12+Math.max(0,d-OKB)*58,q,t:.45}};
 function tap(u,lag=0){if(mode!=='run'||!g||g.ph!=='play')return;const b=g.b;if(!b||!b.who)return;let U=cl(u,-.85,.85),bon=0;if(g.ban&&!g.ban.out&&Math.abs(u-g.ban.u)<.36){U=g.ban.u;bon=1}
  const dt=b.t-tcOf(b)-lag;if(!taught&&!g.tut)return;
  if(g.cd>0){g.cd=Math.max(g.cd,.3);return}
- if(!g.tut&&(dt<-OKB||(!b.gl&&dt>LATE))){g.cd=.42;mark(0);g.hp=g.hu<b.u1?'fore':'back';g.hpt=.26;hiss(0,.09,.1,2600);const p=pr(g.hu,HV,.5);say(dt>0?'ПОЗДНО!':'РАНО!',p[0],p[1]-26,'#ff9a80',1,.6);return}
+ if(!g.tut&&(dt<-OKB||dt>LATE)){g.cd=dt>0?.15:.42;mark(0);g.hp=g.hu<b.u1?'fore':'back';g.hpt=.26;hiss(0,.09,.1,2600);const p=pr(g.hu,HV,.5);say(dt>0?'ПОЗДНО!':'РАНО!',p[0],p[1]-26,'#ff9a80',1,.6);return}
  {const q=g.tut||Math.abs(dt)<=PERF?2:1;g.aim={u:U,bon};mark(q);shoot(q)}}
-function shoot(q){const b=g.b,a=g.aim,p=at(b,b.t),x=pr(...p),sup=g.pow>=5;taught=true;g.tut=0;g.aim=null;const T=a.bon?a.u:q===2||sup?a.u:q?a.u+(g.ou-a.u)*.12+(rnd()-.5)*.14:a.u+(g.ou-a.u)*.42+(rnd()-.5)*.2;const u1=cl(p[0]+(T-p[0])/.76,-.98,.98);
+function shoot(q){const b=g.b,a=g.aim,p=at(b,b.t),x=pr(...p),sup=g.pow>=5;taught=true;g.tut=0;g.aim=null;const T=a.bon?a.u:q===2||sup?a.u:q?a.u:a.u+(g.ou-a.u)*.42+(rnd()-.5)*.2;const u1=cl(p[0]+(T-p[0])/.76,-.98,.98);
  g.hp=sup||q===2&&g.pow===4?'smash':p[0]>=g.hu?'fore':'back';g.hpt=.34;let D=(q===2?.78:q?.94:1.08)-.004*Math.min(20,g.rally);if(sup)D=.52;
  fly(0,p[0],u1,D,{z0:g.hp==='smash'?.55:p[2],pk:sup?.2:.28,q:sup?3:q,sup});
  if(sup){g.pow=0;g.stop=.12;g.shake=.35;say('СУПЕР!',W/2,x[1]-52,'#ff8a30',2);FXS.sup();burst(x[0],x[1],22,['#ff8a30','#ffe060','#fff'],110)}
@@ -104,11 +104,11 @@ function draw(t){c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;if(g&
  if(G.pig>0){const p=pr(1.0,.47),k=Math.min(cl((2.6-G.pig)/.35,0,1),cl(G.pig/.4,0,1));img('pig',p[0]+4+(1-k)*44,p[1]+7-Math.abs(Math.sin(t*12))*4,.62,1)}
  const back=front&&at(b,seen(b))[1]<HV-.01;if(back)ball(t);
  {const p=pr(G.hu,HV),run=G.hp==='ready'&&Math.abs(G.hv)>.15&&G.ph==='play',n=run?'h_run'+((t*10|0)%2):'h_'+G.hp,j=G.hp==='win'?Math.abs(Math.sin(t*9))*6:G.hp==='smash'?7:0;ell(p[0],p[1],17,4.5,'#06206077');if(G.pow>=5){c.globalAlpha=.35+.25*Math.sin(t*10);ell(p[0],p[1],23,7,'#ffb020');c.globalAlpha=1}img(n,p[0],p[1]+2-j,1,run&&G.hv<0)}
- if(b&&b.who&&G.ph==='play'){const d=tcOf(b)-b.t,D0=.75;if(d<D0&&d>-LATE){const p=pr(b.u1,HV,.3),X=p[0],Y=p[1],on=Math.abs(d)<=PERF,ok=d<=OKB,R0=11,r=R0+Math.max(0,d-PERF)*52,col=on?'#4cf06a':d<0?'#ff7a5c':ok?'#ffd83c':'#fff';
+ if(b&&b.who&&G.ph==='play'){const d=tcOf(b)-b.t,D0=.8;if(d<D0&&d>-LATE){const p=pr(b.u1,HV,.3),X=p[0],Y=p[1],on=d<=OKB,R0=12,r=R0+Math.max(0,d-OKB)*58,col=on?'#4cf06a':'#fff';
   c.globalAlpha=Math.min(1,(D0-d)/.1);ell(X,Y,R0,R0,on?'#1c8c3cdd':'#06206099');const circ=(q,w,k)=>{c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.arc(X,Y,q,0,7);c.stroke()};circ(R0,3.5,INK);circ(R0,1.8,on?col:'#ffffffcc');
-  if(on){circ(R0+2,6,INK);circ(R0+2,4,col)}else if(d>0){circ(r,ok?5:4,INK);circ(r,ok?3:2,col)}else circ(R0,2.5,col);c.globalAlpha=1}}
+  if(on){circ(R0+2,6,INK);circ(R0+2,4,col)}else{circ(r,4,INK);circ(r,2,col)}c.globalAlpha=1}}
  if(front&&!back)ball(t);
- if(G.mk){const m=G.mk,k=1-m.t/.45,q=m.q===2?m.r+k*16:m.r;c.globalAlpha=Math.min(1,m.t/.2);for(const[w,col]of[[5,INK],[3,m.q===2?'#4cf06a':m.q?'#ffd83c':'#ff5a4a']]){c.lineWidth=w;c.strokeStyle=col;c.beginPath();c.arc(m.x,m.y,q,0,7);c.stroke()}c.globalAlpha=1}
+ if(G.mk){const m=G.mk,k=1-m.t/.45,q=m.q?m.r+k*(m.q===2?18:6):m.r;c.globalAlpha=Math.min(1,m.t/.2);for(const[w,col]of[[5,INK],[3,m.q?'#4cf06a':'#ff5a4a']]){c.lineWidth=w;c.strokeStyle=col;c.beginPath();c.arc(m.x,m.y,q,0,7);c.stroke()}c.globalAlpha=1}
  // кольцо: сошлось на мяче, пора бить
  for(const f of G.fx)R(c,f.col,f.x,f.y,2,2);
  if(G.ban&&G.ban.t>1&&mode==='run'&&G.ph==='play'&&!G.ban.out){const z=pr(G.ban.u,.72),s1=BN[G.ban.k];text(s1,cl(z[0],s1.length*3+3,W-s1.length*3-3),z[1]-31,'#ffe060',1,1);if((g.seen||0)<2)finger(z[0]+3,z[1]+3)}
