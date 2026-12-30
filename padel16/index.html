@@ -1,7 +1,38 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex,nofollow"><title>Спортики: падел 16 бит</title>
 <style>html,body{margin:0;height:100%;background:#1b1440;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}body{display:grid;place-items:center}canvas{image-rendering:pixelated;display:block;touch-action:none}</style></head><body><canvas id="c"></canvas>
-<script>
+<script>// автомат вокруг игры: только большой экран с мышью; телефон и планшет без изменений
+const KAB=(()=>{
+const emb=(()=>{try{return parent!==window&&!!parent.SPMENU}catch(e){return false}})(),S=.00108,X0=553,T0=10,T1=70,B0=740,B1=812,CX=957-X0;
+const on=()=>!emb&&innerWidth>=900&&innerWidth>innerHeight*1.2&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+const box=()=>{const V=innerHeight,s=V*S,t=Math.round((T1-T0)*s),b=Math.round((B1-B0)*s),h=V-t-b,w=Math.round(h*.62);return{V,s,t,b,h,w,x:Math.round(innerWidth/2-w/2)}};
+const view=()=>{if(!on())return[innerWidth,innerHeight];const b=box();return[b.w,b.h]};
+if(emb)return{view};
+const st=document.createElement('style');st.textContent='#kab{position:fixed;inset:0;display:none}body.kab{background:#04061a}body.kab #kab{display:block}body.kab canvas:not(#kab),body.kab iframe{position:fixed;inset:auto;left:var(--kx);top:var(--ky);z-index:1}body.kab iframe{width:var(--kw);height:var(--kh);z-index:2}';document.head.append(st);
+const cv=document.createElement('canvas'),g=cv.getContext('2d'),K=new Image(),Z=new Image();cv.id='kab';cv.setAttribute('aria-hidden','true');
+const P={x:0,tx:0,b:[0,0],tb:[0,0]};let raf=0,act=false;
+const base=()=>{const d=Math.min(devicePixelRatio||1,2),W=innerWidth,b=box(),s=b.s;cv.width=W*d;cv.height=b.V*d;cv.style.width=W+'px';cv.style.height=b.V+'px';g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';
+ if(Z.naturalWidth){const q=Math.max(W/1915,b.V/821),w=1915*q,h=821*q;g.drawImage(Z,W/2-w/2,b.V-h,w,h)}
+ if(!K.naturalWidth)return;const x=W/2-CX*s,w=808*s,p=(y0,y1,y,h)=>g.drawImage(K,0,y0,808,y1-y0,x,y,w,h);
+ g.fillStyle='#0008';g.fillRect(x+20*s,b.V-14*s,w-24*s,14*s);p(T0,T1,0,b.t+.5);p(T1,B0,b.t,b.h+.5);p(B0,B1,b.t+b.h,b.b);
+ // ручка и кнопки: координаты в пикселях исходной картинки
+ const Y=y=>b.t+b.h+(y-B0)*s,XX=v=>x+(v-X0)*s,cut=(sx,sy,sw,sh,dx,dy,dh)=>g.drawImage(K,sx-X0,sy,sw,sh,XX(sx+dx),Y(sy+dy),sw*s,(dh||sh)*s);
+ if(P.x){g.fillStyle='#212026';g.fillRect(XX(796),Y(748),50*s,28*s);g.save();g.beginPath();g.rect(0,Y(744),W,b.V);g.clip();g.strokeStyle='#08080b';g.lineWidth=14*s;g.beginPath();g.moveTo(XX(820),Y(789));g.lineTo(XX(820+P.x*17),Y(766));g.stroke();
+  g.beginPath();g.rect(XX(798+P.x*17),Y(746+Math.abs(P.x)*3),46*s,31*s);g.clip();cut(798,747,46,30,P.x*17,Math.abs(P.x)*3);g.restore()}
+ [[978,756],[1085,756]].forEach(([bx,by],i)=>{const q=P.b[i];if(!q)return;g.fillStyle='#212026';g.fillRect(XX(bx),Y(by),86*s,(10*q)*s);g.save();g.beginPath();g.rect(XX(bx),Y(by),86*s,34*s);g.clip();cut(bx,by,86,38,0,7*q,31);g.restore()})};
+const tick=()=>{raf=0;let m=0;const k=(a,b)=>{const v=a+(b-a)*.45;if(Math.abs(v-b)<.03)return b;m=1;return v};P.x=k(P.x,P.tx);P.b=P.b.map((v,i)=>k(v,P.tb[i]));base();if(m)raf=requestAnimationFrame(tick)};
+const go=()=>{if(act&&!raf)raf=requestAnimationFrame(tick)};
+const fit=()=>{act=on();document.body.classList.toggle('kab',act);if(act){const b=box(),r=document.body.style;r.setProperty('--kx',b.x+'px');r.setProperty('--ky',b.t+'px');r.setProperty('--kw',b.w+'px');r.setProperty('--kh',b.h+'px');base()}};
+// клавиши и клики двигают ручку и кнопки, и наоборот
+let n=0;const press=(i,v)=>{P.tb[i]=v;go()},key=(c,d)=>{if(c=='ArrowLeft'||c=='ArrowRight'){P.tx=d?(c=='ArrowLeft'?-1:1):0;go()}else if(['Space','Enter','ArrowUp'].includes(c))press(0,d)};
+const hook=w=>{w.addEventListener('keydown',e=>key(e.code,1),true);w.addEventListener('keyup',e=>key(e.code,0),true);w.addEventListener('pointerdown',e=>{if(e.target===cv)return;press(1,1)},true);w.addEventListener('pointerup',()=>press(1,0),true);w.addEventListener('blur',()=>{P.tx=0;P.tb=[0,0];go()})};
+const cur=()=>{const f=document.querySelector('iframe.on');return f?f.contentWindow:window};
+const at=e=>{const b=box(),X=(e.clientX-innerWidth/2)/b.s+957,Y=(e.clientY-b.t-b.h)/b.s+B0;if(Y<742)return'';if(Math.abs(X-820)<48)return X<820?'ArrowLeft':'ArrowRight';if(Math.abs(X-1021)<46||Math.abs(X-1128)<46)return X<1075?'Space':'Enter';return''};
+let held='';const send=(t,c)=>{const w=cur();w.dispatchEvent(new w.KeyboardEvent(t,{code:c,key:c,bubbles:true,cancelable:true}));if(c=='Enter')press(0,0)};
+cv.addEventListener('pointermove',e=>cv.style.cursor=at(e)?'pointer':'');cv.addEventListener('pointerdown',e=>{const c=at(e);if(!c)return;e.preventDefault();held=c;cv.setPointerCapture(e.pointerId);cur().focus();send('keydown',c);if(c=='Enter')press(1,1)});const up=()=>{if(!held)return;send('keyup',held);held='';press(1,0)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+document.body.prepend(cv);hook(window);document.addEventListener('load',e=>{if(e.target.tagName=='IFRAME')try{hook(e.target.contentWindow)}catch(x){}},true);
+addEventListener('resize',fit);K.onload=Z.onload=()=>act&&base();K.src='../igry16/kab.webp';Z.src='../igry16/zal.webp';fit();return{view}})();
+</script><script>
 'use strict';
 const cv=document.getElementById('c'),c=cv.getContext('2d');let W=192,H=340,G=250;
 const mk=(w,h,f)=>{const a=document.createElement('canvas');a.width=w;a.height=h;f(a.getContext('2d'));return a};
@@ -121,7 +152,7 @@ function draw(t){c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;if(g&
  {const w=112,x=W/2-w/2,y=H-27,full=G.pow>=5;plate(x,y,w,21,full&&(t*6|0)%2?'#803010':'#101c58');for(let i=0;i<5;i++){const on=i<G.pow,X=x+6+i*21;R(c,on?'#28408c':'#182868',X,y+4,16,13);bolt(X+5,y+6,on?(full&&(t*8|0)%2?'#fff':'#ffd020'):'#3858a8')}}
  if(mode==='win'||mode==='over'){const w=mode==='win',y=H*.3|0;R(c,INK,14,y,W-28,116);R(c,'#fff',15,y+1,W-30,114);R(c,w?'#2858c8':'#3c2c80',17,y+3,W-34,110);text(w?'ПОБЕДА!':'ПОЧТИ!',W/2,y+13,'#ffe060',2,1);text('СЧЁТ '+G.me+':'+G.op,W/2,y+38,'#fff',1,1);text('ОЧКИ '+G.pts,W/2,y+52,'#fff',1,1);text('ИДЕАЛЬНЫХ УДАРОВ '+G.perf,W/2,y+66,'#9ff0ff',1,1);text(G.rec?'НОВЫЙ РЕКОРД!':best?'РЕКОРД '+best:'ВЫИГРАЙ ДО 7',W/2,y+80,'#ffd98a',1,1);if((t*2|0)%3)text('ТАПНИ: ЕЩЁ РАЗ',W/2,y+98,'#fff',1,1);exitBtn(y+120)}}
 // ---------- управление ----------
-function size(){const vw=innerWidth,vh=innerHeight,w=Math.min(vw,vh*.62);H=Math.max(300,Math.min(415,Math.round(W*vh/w)));TOP=(415-H)*.68;cv.width=W*2;cv.height=H*2;cv.style.width=w+'px';cv.style.height=(w*H/W)+'px'}
+function size(){const[vw,vh]=KAB.view(),w=Math.min(vw,vh*.62);H=Math.max(300,Math.min(415,Math.round(W*vh/w)));TOP=(415-H)*.68;cv.width=W*2;cv.height=H*2;cv.style.width=w+'px';cv.style.height=(w*H/W)+'px'}
 addEventListener('resize',size);size();
 const tapUI=()=>{if(mode==='title'||(mode!=='run'&&performance.now()-H0>900)){start();return true}};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;if(g&&x>W-50&&y>29&&y<46){mute=!mute;if(master)master.gain.value=mute?0:.55;return}if(g&&exitHit(x,y,mode==='run'?0:(H*.3|0)+120))return;if(tapUI())return;tap((x/KX-278.5)/wide(.72),.03)});
